@@ -20,10 +20,11 @@ git clone --recurse-submodules https://github.com/DASICS-ICT/kdasics-autogen.git
 
 ## Workspace layout
 
-`/data/lgf/kdasics/` is a local workspace, not a Git repository:
+The repository supports the following checkout layout without depending on a
+particular host path or user account:
 
 ```text
-/data/lgf/kdasics/
+<workspace>/
 ├── kdasics-autogen/       # this repository
 ├── toolchains/
 │   ├── llvm-10.0.1/       # fixed host LLVM used for BC and PDG
@@ -38,7 +39,13 @@ Linux, rootfs, OpenSBI, QEMU, and the LLVM installation are deliberately not
 submodules of this repository. The first four have independent histories; the
 LLVM tree is a generated installation. Scripts resolve them relative to this
 repository and accept `KDASICS_LLVM10_ROOT` or `KDASICS_CMAKE_BIN` when the
-tools live elsewhere.
+tools live elsewhere. The Python interpreters can likewise be selected with
+`KDASICS_PYTHON2_BIN` and `KDASICS_PYTHON3_BIN`.
+
+Resolved host paths, user names, host names, integration worktree dirtiness,
+and timestamped `out/` directories are runtime evidence only. They are ignored
+and must not be committed. Run `scripts/check-repository-portability.sh` before
+committing to detect common leaks of host-specific identity or paths.
 
 ## Baseline scope
 
@@ -78,8 +85,8 @@ patch to a copy, preserves raw and normalized IDL, and verifies deterministic
 hashes for all five generated files. This is not presented as zero-intervention
 PDG-to-IDLC generation.
 
-The exact commits, preserved integration dirty states, completed evidence, and
-the Python 2/3 differential-validation results are recorded in
+The exact commits, reproducibility contract, and Python 2/3
+differential-validation results are recorded in
 [`docs/bootstrap-status.md`](docs/bootstrap-status.md).
 
 ## Run
@@ -87,6 +94,7 @@ the Python 2/3 differential-validation results are recorded in
 First inspect all source, toolchain, fixture, and integration versions:
 
 ```sh
+./scripts/check-repository-portability.sh
 ./scripts/check-env.sh all
 ```
 

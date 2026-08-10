@@ -26,6 +26,7 @@ run_step()
     fi
 }
 
+run_step check-repository-portability "$SCRIPT_DIR/check-repository-portability.sh"
 run_step check-analysis-env "$SCRIPT_DIR/check-env.sh" analysis
 run_step build-pdg "$SCRIPT_DIR/build-pdg.sh"
 run_step analyze-upstream-dummy "$SCRIPT_DIR/run-upstream-dummy.sh" "$RUN_ROOT/upstream-dummy"

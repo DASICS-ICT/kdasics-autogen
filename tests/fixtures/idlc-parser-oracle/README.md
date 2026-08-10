@@ -16,11 +16,6 @@ The Python 2 oracle is CPython 2.7.18 built outside the repository with
   `C01E1CAD5EA2C4F0B8E3571504C367C218ADD4FF` (Benjamin Peterson's Python
   2.7 release key)
 
-The observed local `python2.7` binary SHA-256 was
-`ede08fc817cc7eaca49bdf2804fd6211270bdfa344bf6c781747a9830ca7442d`.
-This binary hash is evidence for the 2026-08-10 run, not a portable build pin;
-the source hash and version are the recovery inputs.
-
 `vembyr-python3-audit.patch` preserves the pre-commit audit patch that was used
 to establish the first oracle. The formal IDLC commit contains those mechanical
 build-path changes plus raw regex strings to remove Python 3 warnings. The
@@ -31,7 +26,7 @@ Run:
 
 ```sh
 ./scripts/build-python2-oracle.sh
-KDASICS_PYTHON3_BIN=/usr/bin/python3.12 \
+KDASICS_PYTHON3_BIN=python3.12 \
     ./scripts/check-idlc-parser-equivalence.sh
 ```
 
