@@ -26,6 +26,8 @@ source "$REPO_ROOT/versions.env"
 # Python 3 migration, not installed into or aliased over the host Python.
 # shellcheck disable=SC2034
 PYTHON2_BIN=${KDASICS_PYTHON2_BIN:-"$WORKSPACE_ROOT/toolchains/python-$PYTHON2_ORACLE_VERSION/bin/python2.7"}
+# shellcheck disable=SC2034
+PYTHON3_BIN=${KDASICS_PYTHON3_BIN:-python3}
 
 die()
 {

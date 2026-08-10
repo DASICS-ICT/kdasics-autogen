@@ -6,7 +6,6 @@ SCRIPT_DIR=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 # shellcheck disable=SC1091
 source "$SCRIPT_DIR/lib/common.sh"
 
-PYTHON3_BIN=${KDASICS_PYTHON3_BIN:-python3}
 FIXTURE_ROOT="$REPO_ROOT/tests/fixtures/idlc-parser-oracle"
 GRAMMAR="$IDLC_ROOT/source/parser/idl.peg"
 VEMBYR="$IDLC_ROOT/source/parser/vembyr-1.1"
@@ -18,9 +17,7 @@ require_git_head "$IDLC_ROOT" "$IDLC_COMMIT"
 require_executable "$PYTHON2_BIN"
 require_command "$PYTHON3_BIN"
 require_command cmp
-require_command patch
 require_command sha256sum
-require_file "$FIXTURE_ROOT/vembyr-python3-audit.patch"
 require_file "$FIXTURE_ROOT/parser.sha256"
 require_file "$GRAMMAR"
 
@@ -35,12 +32,8 @@ actual_grammar_hash=$(sha256sum "$GRAMMAR" | awk '{print $1}')
 [[ "$actual_grammar_hash" == "$IDLC_GRAMMAR_SHA256" ]] ||
     die "IDL grammar hash mismatch: $actual_grammar_hash"
 [[ ! -e "$RUN_DIR" ]] || die "output already exists: $RUN_DIR"
-mkdir -p "$RUN_DIR/python2" "$RUN_DIR/python3/vembyr" "$RUN_DIR/python3-output"
+mkdir -p "$RUN_DIR/python2" "$RUN_DIR/python3"
 RUN_DIR=$(cd "$RUN_DIR" && pwd)
-
-cp "$VEMBYR"/*.py "$RUN_DIR/python3/vembyr/"
-(cd "$RUN_DIR/python3" && patch --ignore-whitespace --quiet -p1 < \
-    "$FIXTURE_ROOT/vembyr-python3-audit.patch")
 
 run_generator()
 {
@@ -55,10 +48,10 @@ run_generator()
 }
 
 run_generator "$PYTHON2_BIN" "$VEMBYR/peg.py" "$RUN_DIR/python2"
-run_generator "$PYTHON3_BIN" "$RUN_DIR/python3/vembyr/peg.py" "$RUN_DIR/python3-output"
+run_generator "$PYTHON3_BIN" "$VEMBYR/peg.py" "$RUN_DIR/python3"
 
 for output in parser.h parser.cpp; do
-    cmp -s "$RUN_DIR/python2/$output" "$RUN_DIR/python3-output/$output" ||
+    cmp -s "$RUN_DIR/python2/$output" "$RUN_DIR/python3/$output" ||
         die "Python 2/3 output differs: $output"
     expected=$(awk -v name="$output" '$2 == name {print $1}' \
         "$FIXTURE_ROOT/parser.sha256")

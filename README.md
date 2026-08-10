@@ -64,14 +64,15 @@ sequence, or wild-pointer classification.
 ## Current bootstrap status
 
 As of 2026-08-10, the pinned PDG path builds and the upstream dummy analysis
-passes, including LLVM verification of the analysis-only output. A pinned,
-workspace-local Python 2.7.18 oracle and an audit-only Python 3 compatibility
-patch produce byte-identical IDLC parser sources. The clean IDLC source has not
-yet completed its full build/LVD regression, so the repository does not yet
-claim a complete glue-generation baseline.
+passes, including LLVM verification of the analysis-only output. IDLC commit
+`fb5fd25` on `Kdasics` uses Python 3 for parser generation; Python 2.7.18,
+Python 3.12.3 and Python 3.13.13 produce byte-identical parser sources. The
+clean IDLC build is currently blocked before IDLC compilation by the pinned
+2020 vcpkg failing to bootstrap with host GCC 14, so the repository does not
+yet claim a complete glue-generation baseline.
 
 The exact commits, preserved integration dirty states, completed evidence, and
-the Python 2/3 differential-validation plan are recorded in
+the Python 2/3 differential-validation results are recorded in
 [`docs/bootstrap-status.md`](docs/bootstrap-status.md).
 
 ## Run

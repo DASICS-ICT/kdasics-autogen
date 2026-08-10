@@ -1,8 +1,8 @@
 # IDLC parser Python 2/3 oracle
 
-This fixture makes the Python compatibility audit reproducible without
-modifying the IDLC submodule. The comparison input is IDLC commit
-`44d5db644de06dfee512172263febec22634119a` and its clean `idl.peg`, SHA-256
+This fixture makes the Python compatibility audit reproducible against the
+IDLC `Kdasics` branch. The comparison input is IDLC commit
+`fb5fd25f1b3fa3f2e8c432124dae5fe6a76bf975` and its unchanged `idl.peg`, SHA-256
 `3ffd43e046b1b5088936c331630866685ebda3219f6581ad5383d8116c8ad213`.
 
 The Python 2 oracle is CPython 2.7.18 built outside the repository with
@@ -21,10 +21,11 @@ The observed local `python2.7` binary SHA-256 was
 This binary hash is evidence for the 2026-08-10 run, not a portable build pin;
 the source hash and version are the recovery inputs.
 
-`vembyr-python3-audit.patch` contains only the mechanical build-path changes
-needed for Python 3: print calls, `range`, `functools.reduce`, and integer
-division in the UTF-8 byte calculation. It is applied to a temporary copy by
-the comparison script and is deliberately not applied to `components/idlc`.
+`vembyr-python3-audit.patch` preserves the pre-commit audit patch that was used
+to establish the first oracle. The formal IDLC commit contains those mechanical
+build-path changes plus raw regex strings to remove Python 3 warnings. The
+comparison script now runs the committed generator directly under both Python
+2 and Python 3.
 
 Run:
 

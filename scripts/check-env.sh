@@ -147,7 +147,7 @@ check_analysis()
 
 check_idlc()
 {
-    local python2_version
+    local python3_version
 
     check_head "IDLC" "$IDLC_ROOT" "$IDLC_COMMIT"
     check_head "IDLC/vcpkg" "$IDLC_ROOT/vcpkg" "$IDLC_VCPKG_COMMIT"
@@ -157,15 +157,15 @@ check_idlc()
     check_command unzip
     check_command tar
 
-    if [[ -x "$PYTHON2_BIN" ]]; then
-        python2_version=$("$PYTHON2_BIN" --version 2>&1)
-        if [[ "$python2_version" == "Python $PYTHON2_ORACLE_VERSION" ]]; then
-            pass "isolated Python oracle $python2_version"
+    if command -v "$PYTHON3_BIN" >/dev/null 2>&1; then
+        python3_version=$("$PYTHON3_BIN" --version 2>&1)
+        if [[ "$python3_version" == Python\ 3.* ]]; then
+            pass "IDLC interpreter $python3_version"
         else
-            fail "unexpected Python oracle version: $python2_version"
+            fail "Python 3 interpreter required, got: $python3_version"
         fi
     else
-        fail "missing isolated Python oracle: $PYTHON2_BIN (run scripts/build-python2-oracle.sh)"
+        fail "missing Python 3 interpreter: $PYTHON3_BIN"
     fi
 
     if [[ -x "$CMAKE_BIN" ]] &&

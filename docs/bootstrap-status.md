@@ -51,27 +51,28 @@ The last successful local single-path evidence was written to ignored directory
 
 ## IDLC Python oracle and stopping point
 
-IDLC remains the clean upstream `dev_ksplit` commit
-`44d5db644de06dfee512172263febec22634119a`; no compatibility or DASICS backend
-changes have been copied from the legacy dirty workspace. Its CMake build runs
-the Python-2-only Vembyr `peg.py` to generate untracked `parser.h` and
-`parser.cpp`.
+IDLC now uses the pushed `Kdasics` commit
+`fb5fd25f1b3fa3f2e8c432124dae5fe6a76bf975`
+(`build: support Python 3 parser generation`). This commit only changes CMake
+interpreter selection and the Vembyr modules used to generate untracked
+`parser.h` and `parser.cpp`; it does not change `idl.peg`, AST/PGraph, name
+binding, backend generation, or the known `void` parsing behavior.
 
 The last complete orchestration attempt before the oracle was installed is the
 local ignored directory
 `out/baseline/20260810-172538/`: PDG passed, then `check-idlc-env` failed only on
 the missing `python2` command.
 
-Public-history review found no Python 3 migration in either the DASICS fork or
-the KSplit official branches. Even the 2026 `ksplit-auto` branch still searches
-for `python2/python2.7`. A source-pinned CPython 2.7.18 oracle is now installed
-only under the workspace toolchain directory. `scripts/build-python2-oracle.sh`
-recreates it without changing the host Python configuration.
+Public-history review found no prior Python 3 migration in either the DASICS
+fork or the KSplit official branches. A source-pinned CPython 2.7.18 oracle is
+installed only under the workspace toolchain directory;
+`scripts/build-python2-oracle.sh` recreates it without changing the host Python
+configuration.
 
 ## Python 2/3 differential result
 
-Python 2.7.18 and the audit-only Python 3 compatibility patch now generate
-byte-identical parser sources from the current clean grammar:
+The committed `Kdasics` generator produces byte-identical parser sources under
+Python 2.7.18, Python 3.12.3 and Python 3.13.13 from the unchanged grammar:
 
 - `parser.h`: 37 lines, 841 bytes,
   `dc01a41ce48f52c83b73ab03dfe98f0ebc310c6ba609fa3479466b807ce8f7bd`
@@ -83,17 +84,17 @@ The exact source provenance, audit patch, expected hashes and repeatable command
 are tracked in `tests/fixtures/idlc-parser-oracle/` and
 `scripts/check-idlc-parser-equivalence.sh`.
 
-This closes the parser-source oracle check, but not the full migration. Before
-modifying the production IDLC build:
+This closes the parser-source oracle check, but not the full migration. The
+formal commit also changes regex literals to raw strings; Python 3.12 and 3.13
+complete without the earlier `SyntaxWarning` messages.
 
-1. port only the Python modules used by the C++/header generation path on a new
-   IDLC `Kdasics` branch;
-2. rerun the committed byte-for-byte oracle test against that branch;
-3. build IDLC and compare all generated LVD files for scalar, upstream dummy,
-   representative projection/array/callback fixtures, and negative syntax
-   tests;
-4. keep `idl.peg`, AST/PGraph, name binding, and backend code unchanged in the
-   Python compatibility commit.
+The first clean build attempt stopped before IDLC compilation while bootstrapping
+the pinned 2020 vcpkg with host GCC 14.2.0. Its `strings.h` assumes
+`std::uint64_t` is available through transitive includes, so vcpkg itself fails
+to compile and no `vcpkg` executable is produced. Raw evidence is in ignored
+`out/idlc-python3-migration/vcpkg-gcc14-bootstrap-failure.log`, SHA-256
+`8a65818405e6eeb769dab49f6c9d44c187bb64db29eae8162dd426d41b3ce15c`.
+This is an environment/dependency failure, not a parser mismatch.
 
 The audit established that the actual build-path migration is small:
 approximately five files and 70 logical lines. For the legacy dirty grammar,
@@ -116,7 +117,8 @@ glue-generation repository.
 
 ## Unique next step
 
-Create the IDLC `Kdasics` compatibility commit from the audited build-path
-changes, rerun the committed oracle check against the branch, and then run the
-full LVD IDLC regression. DASICS backend development remains out of scope until
-that baseline passes.
+After user confirmation, choose a reproducible vcpkg bootstrap toolchain (the
+pinned LLVM/Clang 10 is the first non-source-changing candidate), then complete
+the clean IDLC build and full LVD fixture regression. Do not patch vcpkg or the
+known IDLC `void` behavior as part of the Python compatibility commit. DASICS
+backend development remains out of scope until that baseline passes.

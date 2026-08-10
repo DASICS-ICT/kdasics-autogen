@@ -10,19 +10,16 @@ source "$SCRIPT_DIR/lib/common.sh"
 
 JOBS=${JOBS:-16}
 IDLC_BUILD="$IDLC_ROOT/build"
-# PYTHON2_BIN is defined by the sourced common file.
+# PYTHON3_BIN is defined by the sourced common file.
 # shellcheck disable=SC2153
-PYTHON2_DIR=$(dirname "$PYTHON2_BIN")
-
-# Upstream CMake invokes the literal command `python2`. Limit the compatibility
-# path to this build process; do not alter the host interpreter configuration.
-export PATH="$PYTHON2_DIR:$PATH"
+PYTHON3_PATH=$(command -v "$PYTHON3_BIN")
 
 note "preparing IDLC dependencies with the upstream setup script"
 (cd "$IDLC_ROOT" && ./setup)
 
 note "configuring clean IDLC at $IDLC_BUILD"
-"$CMAKE_BIN" -S "$IDLC_ROOT" -B "$IDLC_BUILD" -G Ninja
+"$CMAKE_BIN" -S "$IDLC_ROOT" -B "$IDLC_BUILD" -G Ninja \
+    -DPython3_EXECUTABLE="$PYTHON3_PATH"
 "$CMAKE_BIN" --build "$IDLC_BUILD" -- -j "$JOBS"
 
 require_executable "$IDLC_BUILD/idlc"
