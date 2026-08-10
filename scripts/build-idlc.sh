@@ -10,6 +10,13 @@ source "$SCRIPT_DIR/lib/common.sh"
 
 JOBS=${JOBS:-16}
 IDLC_BUILD="$IDLC_ROOT/build"
+# PYTHON2_BIN is defined by the sourced common file.
+# shellcheck disable=SC2153
+PYTHON2_DIR=$(dirname "$PYTHON2_BIN")
+
+# Upstream CMake invokes the literal command `python2`. Limit the compatibility
+# path to this build process; do not alter the host interpreter configuration.
+export PATH="$PYTHON2_DIR:$PATH"
 
 note "preparing IDLC dependencies with the upstream setup script"
 (cd "$IDLC_ROOT" && ./setup)

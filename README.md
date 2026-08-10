@@ -64,11 +64,11 @@ sequence, or wild-pointer classification.
 ## Current bootstrap status
 
 As of 2026-08-10, the pinned PDG path builds and the upstream dummy analysis
-passes, including LLVM verification of the analysis-only output. The clean IDLC
-source has not yet been built in this workspace: its Vembyr parser generator is
-hard-coded for Python 2, which is not installed. Therefore
-`scripts/check-baseline.sh` currently stops at `check-idlc-env`; the repository
-does not yet claim a complete LVD glue-generation baseline.
+passes, including LLVM verification of the analysis-only output. A pinned,
+workspace-local Python 2.7.18 oracle and an audit-only Python 3 compatibility
+patch produce byte-identical IDLC parser sources. The clean IDLC source has not
+yet completed its full build/LVD regression, so the repository does not yet
+claim a complete glue-generation baseline.
 
 The exact commits, preserved integration dirty states, completed evidence, and
 the Python 2/3 differential-validation plan are recorded in
@@ -95,7 +95,9 @@ Or run the stages explicitly:
 ./scripts/build-pdg.sh
 ./scripts/run-upstream-dummy.sh
 
+./scripts/build-python2-oracle.sh
 ./scripts/check-env.sh idlc
+./scripts/check-idlc-parser-equivalence.sh
 ./scripts/build-idlc.sh
 ./scripts/run-idlc-smoke.sh
 ```

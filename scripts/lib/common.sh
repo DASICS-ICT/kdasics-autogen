@@ -22,6 +22,11 @@ OUT_ROOT="$REPO_ROOT/out"
 # shellcheck disable=SC1091
 source "$REPO_ROOT/versions.env"
 
+# This oracle is deliberately workspace-local. It is used to validate the
+# Python 3 migration, not installed into or aliased over the host Python.
+# shellcheck disable=SC2034
+PYTHON2_BIN=${KDASICS_PYTHON2_BIN:-"$WORKSPACE_ROOT/toolchains/python-$PYTHON2_ORACLE_VERSION/bin/python2.7"}
+
 die()
 {
     echo "error: $*" >&2

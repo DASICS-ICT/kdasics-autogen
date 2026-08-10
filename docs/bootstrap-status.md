@@ -49,46 +49,55 @@ The last successful local single-path evidence was written to ignored directory
 ./scripts/run-upstream-dummy.sh
 ```
 
-## IDLC stopping point
+## IDLC Python oracle and stopping point
 
 IDLC remains the clean upstream `dev_ksplit` commit
 `44d5db644de06dfee512172263febec22634119a`; no compatibility or DASICS backend
 changes have been copied from the legacy dirty workspace. Its CMake build runs
 the Python-2-only Vembyr `peg.py` to generate untracked `parser.h` and
-`parser.cpp`. The current host has no `python2`, so the complete baseline stops
-before building or running IDLC.
+`parser.cpp`.
 
-The last complete orchestration attempt was local ignored directory
+The last complete orchestration attempt before the oracle was installed is the
+local ignored directory
 `out/baseline/20260810-172538/`: PDG passed, then `check-idlc-env` failed only on
 the missing `python2` command.
 
 Public-history review found no Python 3 migration in either the DASICS fork or
 the KSplit official branches. Even the 2026 `ksplit-auto` branch still searches
-for `python2/python2.7`.
+for `python2/python2.7`. A source-pinned CPython 2.7.18 oracle is now installed
+only under the workspace toolchain directory. `scripts/build-python2-oracle.sh`
+recreates it without changing the host Python configuration.
 
-## Python 2/3 differential plan
+## Python 2/3 differential result
 
-Do not alias `python2` to Python 3 and do not accept merely successful parser
-generation. Before modifying IDLC:
+Python 2.7.18 and the audit-only Python 3 compatibility patch now generate
+byte-identical parser sources from the current clean grammar:
 
-1. obtain a pinned, isolated Python 2.7.18 oracle;
-2. generate `parser.cpp` and `parser.h` from the clean pinned `idl.peg`;
-3. port only the Python modules used by the C++/header generation path on a new
+- `parser.h`: 37 lines, 841 bytes,
+  `dc01a41ce48f52c83b73ab03dfe98f0ebc310c6ba609fa3479466b807ce8f7bd`
+- `parser.cpp`: 15237 lines, 494648 bytes,
+  `60bb1d1905eb58d33d9f77af24dbffa170943775f7f0f2b1808eea3796a53a2d`
+
+The result was independently reproduced with Python 3.12.3 and Python 3.13.13.
+The exact source provenance, audit patch, expected hashes and repeatable command
+are tracked in `tests/fixtures/idlc-parser-oracle/` and
+`scripts/check-idlc-parser-equivalence.sh`.
+
+This closes the parser-source oracle check, but not the full migration. Before
+modifying the production IDLC build:
+
+1. port only the Python modules used by the C++/header generation path on a new
    IDLC `Kdasics` branch;
-4. generate the same files under pinned Python 3;
-5. require byte-for-byte equality and matching SHA-256 hashes;
-6. build IDLC and compare all generated LVD files for scalar, upstream dummy,
+2. rerun the committed byte-for-byte oracle test against that branch;
+3. build IDLC and compare all generated LVD files for scalar, upstream dummy,
    representative projection/array/callback fixtures, and negative syntax
    tests;
-7. keep `idl.peg`, AST/PGraph, name binding, and backend code unchanged in the
+4. keep `idl.peg`, AST/PGraph, name binding, and backend code unchanged in the
    Python compatibility commit.
 
-A non-repository experiment in `/tmp/idlc-python3-audit-20260810/` established
-that the actual build-path migration is small: approximately five files and 70
-logical lines. Python 3.12 and 3.13 produced identical current parser sources;
-for the legacy dirty grammar, the Python 3 output was byte-identical to its
-historical Python 2 output. This is encouraging but is not the required oracle
-comparison for the current clean grammar.
+The audit established that the actual build-path migration is small:
+approximately five files and 70 logical lines. For the legacy dirty grammar,
+the Python 3 output was also byte-identical to its historical Python 2 output.
 
 ## Preserved integration trees
 
@@ -107,8 +116,7 @@ glue-generation repository.
 
 ## Unique next step
 
-Create a reproducible isolated Python 2.7.18 oracle and save the clean
-`idl.peg -> parser.{h,cpp}` hashes. If and only if the Python 3 port produces
-byte-identical files, create the IDLC `Kdasics` compatibility commit and run the
+Create the IDLC `Kdasics` compatibility commit from the audited build-path
+changes, rerun the committed oracle check against the branch, and then run the
 full LVD IDLC regression. DASICS backend development remains out of scope until
 that baseline passes.

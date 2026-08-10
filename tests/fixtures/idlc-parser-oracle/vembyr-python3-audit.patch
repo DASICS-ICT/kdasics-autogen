@@ -1,0 +1,279 @@
+--- a/vembyr/peg.py
++++ b/vembyr/peg.py
+@@ -26,6 +26,7 @@
+ from cpp_generator import CppGenerator
+ from python_generator import PythonGenerator
+ import cpp_generator, python_generator
++from functools import reduce
+
+ # substitute variables in a string named by $foo
+ # "$foo + $bar - $foo" with {foo:1, bar:2} => "1 + 2 - 1"
+@@ -309,7 +310,7 @@
+
+     def ensureRules(self, find):
+         if not find(self.rule):
+-            print "*warning* could not find rule " + self.rule
++            print("*warning* could not find rule " + self.rule)
+
+     def generate_bnf(self, code = True):
+         rules = ""
+@@ -1455,7 +1456,7 @@
+         Rule("all", [PatternSequence([PatternVerbatim("abc"), PatternVerbatim("def"), PatternVerbatim("ghi")])]),
+     ]
+     peg = Peg("Peg", "s", rules)
+-    print cpp_generator.generate(peg)
++    print(cpp_generator.generate(peg))
+
+ def create_peg(peg, kind = 'file'):
+     # import imp
+@@ -1501,7 +1502,7 @@
+     ]
+
+     peg = Peg("Peg", "start", rules)
+-    print cpp_generator.generate(peg)
++    print(cpp_generator.generate(peg))
+
+ # BNF for parsing BNF description
+ # This bootstraps the system so we can write normal BNF rules in a file
+@@ -1583,7 +1584,7 @@
+     out = debug.match(option)
+     if out != None:
+         num = int(out.group(1))
+-        for x in xrange(1,num+1):
++        for x in range(1,num+1):
+             value.append('debug%d' % x)
+     elif option == 'no-memo':
+         value.append(option)
+@@ -2029,33 +2030,33 @@
+         if unicode < 128:
+             return [unicode]
+         elif unicode < 2047:
+-            byte1 = 192 + unicode / 64
++            byte1 = 192 + unicode // 64
+             byte2 = 128 + unicode % 64
+             return [byte1, byte2]
+         elif unicode <= 65535:
+-            byte1 = 224 + unicode / 4096
+-            byte2 = 128 + (unicode / 64) % 64
++            byte1 = 224 + unicode // 4096
++            byte2 = 128 + (unicode // 64) % 64
+             byte3 = 128 + unicode % 64
+             return [byte1, byte2, byte3]
+         elif unicode <= 2097151:
+-            byte1 = 240 + unicode / 262144
+-            byte2 = 128 + (unicode / 4096) % 64
+-            byte3 = 128 + (unicode / 64) % 64
++            byte1 = 240 + unicode // 262144
++            byte2 = 128 + (unicode // 4096) % 64
++            byte3 = 128 + (unicode // 64) % 64
+             byte4 = 128 + (unicode % 64)
+             return [byte1, byte2, byte3, byte4]
+         elif unicode <= 67108863:
+-            byte1 = 248 + (unicode / 16777216)
+-            byte2 = 128 + ((unicode / 262144) % 64)
+-            byte3 = 128 + ((unicode / 4096) % 64)
+-            byte4 = 128 + ((unicode / 64) % 64)
++            byte1 = 248 + (unicode // 16777216)
++            byte2 = 128 + ((unicode // 262144) % 64)
++            byte3 = 128 + ((unicode // 4096) % 64)
++            byte4 = 128 + ((unicode // 64) % 64)
+             byte5 = 128 + (unicode % 64)
+             return [byte1, byte2, byte3, byte4, byte5]
+         elif unicode <= 2147483647:
+-            byte1 = 252 + (unicode / 1073741824)
+-            byte2 = 128 + ((unicode / 16777216) % 64)
+-            byte3 = 128 + ((unicode / 262144) % 64)
+-            byte4 = 128 + ((unicode / 4096) % 64)
+-            byte5 = 128 + ((unicode / 64) % 64)
++            byte1 = 252 + (unicode // 1073741824)
++            byte2 = 128 + ((unicode // 16777216) % 64)
++            byte3 = 128 + ((unicode // 262144) % 64)
++            byte4 = 128 + ((unicode // 4096) % 64)
++            byte5 = 128 + ((unicode // 64) % 64)
+             byte6 = 128 + (unicode % 64)
+             return [byte1, byte2, byte3, byte4, byte5, byte6]
+         raise Exception("Could not decode utf8 '%s'" % hex)
+@@ -2114,7 +2115,7 @@
+         tempFile2 = 'regex_input'
+         writeFile(input, tempFile2)
+         out = regex_parser(tempFile2)
+-        print "Parsed %s" % out
++        print("Parsed %s" % out)
+         return out
+
+     def convert_to_peg(data):
+@@ -2151,45 +2152,45 @@
+         add_rule(start, data)
+         return Peg(start, None, None, 'regex1', rules, None)
+
+-    print "Convert %s" % regex
++    print("Convert %s" % regex)
+     parsed = parse_regex(regex)
+     peg = convert_to_peg(parsed)
+-    print peg.generate_bnf()
++    print(peg.generate_bnf())
+     exit(0)
+
+ # test()
+ # test2()
+
+ def help_syntax():
+-    print "start-symbol: <name>"
+-    print "rules:"
+-    print "  <name> = <pattern> | <pattern> ... "
+-    print
+-    print "A Pattern can be:"
+-    print "  \"<literal>\""
+-    print "  <name of rule>"
+-    print "  pattern*"
+-    print "  pattern?"
+-    print "  pattern+"
+-    print "  [<characters>]"
+-    print "  <eof>"
+-    print
+-    print "BNF grammar for a peg grammar"
+-    print peg_bnf('peg').generate_bnf()
++    print("start-symbol: <name>")
++    print("rules:")
++    print("  <name> = <pattern> | <pattern> ... ")
++    print()
++    print("A Pattern can be:")
++    print("  \"<literal>\"")
++    print("  <name of rule>")
++    print("  pattern*")
++    print("  pattern?")
++    print("  pattern+")
++    print("  [<characters>]")
++    print("  <eof>")
++    print()
++    print("BNF grammar for a peg grammar")
++    print(peg_bnf('peg').generate_bnf())
+
+ def help():
+-    print "Options:"
+-    print "-h,--help,help : Print this help"
+-    print "--help-syntax : Explain syntax of BNF (Backus-Naur form) for grammar files"
+-    print "--bnf : Generate BNF description (grammar language)"
+-    print "--ruby : Generate Ruby parser"
+-    print "--python : Generate Python parser"
+-    print "--lua : Generate Lua parser"
+-    print "--cpp,--c++ : Generate C++ parser"
+-    print "--h : Generate C++ header for the C++ functions"
++    print("Options:")
++    print("-h,--help,help : Print this help")
++    print("--help-syntax : Explain syntax of BNF (Backus-Naur form) for grammar files")
++    print("--bnf : Generate BNF description (grammar language)")
++    print("--ruby : Generate Ruby parser")
++    print("--python : Generate Python parser")
++    print("--lua : Generate Lua parser")
++    print("--cpp,--c++ : Generate C++ parser")
++    print("--h : Generate C++ header for the C++ functions")
+     # print "--c++-interpreter : Generate a C++ parser that uses an interpreter"
+-    print "--save=filename : Save all generated parser output to a file, 'filename'"
+-    print "--peg-name=name : Name the peg module 'name'. The intermediate peg module will be written as peg_<name>.py. Defaults to 'peg'."
++    print("--save=filename : Save all generated parser output to a file, 'filename'")
++    print("--peg-name=name : Name the peg module 'name'. The intermediate peg module will be written as peg_<name>.py. Defaults to 'peg'.")
+
+ # make_peg_parser()
+ if __name__ == '__main__':
+@@ -2207,7 +2208,7 @@
+     peg_name_re = re.compile('--peg-name=(.*)')
+     regex_re = re.compile('--regex=(.*)')
+     def print_it(p):
+-        print p
++        print(p)
+     do_output = print_it
+     do_close = lambda : 0
+     return_code = 0
+@@ -2272,17 +2273,17 @@
+         # print out
+         if out != None:
+             if len(doit) == 0:
+-                print "Grammar file '%s' looks good!. Use some options to generate a peg parser. -h will list all available options." % file
++                print("Grammar file '%s' looks good!. Use some options to generate a peg parser. -h will list all available options." % file)
+             else:
+                 for generate in doit:
+                     do_output(generate(out))
+         else:
+-            print "Uh oh, couldn't parse " + file + ". Are you sure its using BNF format?"
++            print("Uh oh, couldn't parse " + file + ". Are you sure its using BNF format?")
+             return_code = 1
+     else:
+         if helped == 0:
+             help()
+-            print "Give a BNF grammar file as an argument"
++            print("Give a BNF grammar file as an argument")
+
+     do_close()
+     exit(return_code)
+--- a/vembyr/cpp_generator.py
++++ b/vembyr/cpp_generator.py
+@@ -1060,7 +1060,7 @@
+         all = []
+         pre = ""
+         chunk_to_rules = {}
+-        for i in xrange(0,int(math.ceil(float(len(rules)) / values_per_chunk))):
++        for i in range(0,int(math.ceil(float(len(rules)) / values_per_chunk))):
+             values = rules[i*values_per_chunk:(i+1)*values_per_chunk]
+             name = "Chunk%d" % i
+             chunk_to_rules[name.lower()] = values
+--- a/vembyr/python_generator.py
++++ b/vembyr/python_generator.py
+@@ -82,14 +82,14 @@
+             self.file.seek(position)
+         self.position = position + 1
+         if position > self.limit:
+-            print position
++            print(position)
+             self.limit += 5000
+         return self.file.read(1)
+
+     def reportError(self):
+         line = 1
+         column = 1
+-        for i in xrange(0, self.furthest):
++        for i in range(0, self.furthest):
+             if self.all[i] == '\\n':
+                 line += 1
+                 column = 1
+--- a/vembyr/peg_peg.py
++++ b/vembyr/peg_peg.py
+@@ -85,14 +85,14 @@
+             self.file.seek(position)
+         self.position = position + 1
+         if position > self.limit:
+-            print position
++            print(position)
+             self.limit += 5000
+         return self.file.read(1)
+
+     def reportError(self):
+         line = 1
+         column = 1
+-        for i in xrange(0, self.furthest):
++        for i in range(0, self.furthest):
+             if self.all[i] == '\n':
+                 line += 1
+                 column = 1
+@@ -105,9 +105,9 @@
+             left = 0
+         if right > len(self.all):
+             right = len(self.all)
+-        print "Read up till line %d, column %d" % (line, column)
+-        print "'%s'" % special_escape(self.all[left:right])
+-        print "%s^" % (' ' * (self.furthest - left))
++        print("Read up till line %d, column %d" % (line, column))
++        print("'%s'" % special_escape(self.all[left:right]))
++        print("%s^" % (' ' * (self.furthest - left)))
+
+     def update(self, rule, position, result):
+         if result != None and result.getPosition() > self.furthest:
+@@ -721,7 +721,7 @@
+             out = debug.match(option)
+             if out != None:
+                 num = int(out.group(1))
+-                for x in xrange(1,num+1):
++                for x in range(1,num+1):
+                     value.append('debug%d' % x)
+             elif option == 'no-memo':
+                 value.append(option)
