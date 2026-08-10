@@ -1,0 +1,12 @@
+{
+  "name": "abseil",
+  "version-string": "2020-03-03",
+  "port-version": 8,
+  "description": "Abseil C++ libraries, pinned to the IDLC vcpkg snapshot with a modern-glibc host compatibility patch.",
+  "homepage": "https://github.com/abseil/abseil-cpp",
+  "features": {
+    "cxx17": {
+      "description": "Enable compiler C++17."
+    }
+  }
+}

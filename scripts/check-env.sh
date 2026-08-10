@@ -147,15 +147,35 @@ check_analysis()
 
 check_idlc()
 {
-    local python3_version
+    local idlc_state python3_version vcpkg_state
 
     check_head "IDLC" "$IDLC_ROOT" "$IDLC_COMMIT"
     check_head "IDLC/vcpkg" "$IDLC_ROOT/vcpkg" "$IDLC_VCPKG_COMMIT"
+    idlc_state=$(git -C "$IDLC_ROOT" status --short)
+    vcpkg_state=$(git -C "$VCPKG_ROOT" status --short)
+    if [[ -z "$idlc_state" ]]; then
+        pass "IDLC worktree clean"
+    else
+        fail "IDLC worktree dirty: $idlc_state"
+    fi
+    if [[ -z "$vcpkg_state" ]]; then
+        pass "IDLC/vcpkg worktree clean"
+    else
+        fail "IDLC/vcpkg worktree dirty: $vcpkg_state"
+    fi
     check_command ninja
-    check_command g++
     check_command curl
+    check_command sha512sum
     check_command unzip
     check_command tar
+
+    if [[ -x "$HOST_CC" ]] && [[ -x "$HOST_CXX" ]] &&
+       "$HOST_CC" --version | head -1 | grep -q 'clang version 10.0.1' &&
+       "$HOST_CXX" --version | head -1 | grep -q 'clang version 10.0.1'; then
+        pass "IDLC host compiler Clang 10.0.1"
+    else
+        fail "missing fixed Clang 10 host compiler under $LLVM10_ROOT"
+    fi
 
     if command -v "$PYTHON3_BIN" >/dev/null 2>&1; then
         python3_version=$("$PYTHON3_BIN" --version 2>&1)
