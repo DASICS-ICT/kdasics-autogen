@@ -1,0 +1,4 @@
+module kernel {
+rpc void foo(int a) {
+}
+}

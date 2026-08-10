@@ -1,0 +1,6 @@
+[submodule "components/idlc"]
+	path = components/idlc
+	url = https://github.com/DASICS-ICT/idlc.git
+[submodule "components/pdg"]
+	path = components/pdg
+	url = https://github.com/DASICS-ICT/pdg.git
