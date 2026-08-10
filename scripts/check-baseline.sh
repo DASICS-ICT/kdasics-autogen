@@ -32,6 +32,8 @@ run_step analyze-upstream-dummy "$SCRIPT_DIR/run-upstream-dummy.sh" "$RUN_ROOT/u
 run_step check-idlc-env "$SCRIPT_DIR/check-env.sh" idlc
 run_step build-idlc "$SCRIPT_DIR/build-idlc.sh"
 run_step idlc-scalar "$SCRIPT_DIR/run-idlc-smoke.sh" "$RUN_ROOT/idlc-scalar"
+run_step idlc-upstream-dummy "$SCRIPT_DIR/run-idlc-dummy.sh" \
+    "$RUN_ROOT/upstream-dummy" "$RUN_ROOT/idlc-upstream-dummy"
 run_step check-integration-env "$SCRIPT_DIR/check-env.sh" integration
 
 note "baseline ready: $RUN_ROOT"

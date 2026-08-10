@@ -1,0 +1,5 @@
+--- kernel.idl
++++ kernel.idl
+@@ -9 +9 @@
+-rpc projection ret_net_device*  alloc_netdev_mqs( int  sizeof_priv, string   *name, unsigned char  name_assign_type, rpc_ptr setup  setup, unsigned int  txqs, unsigned int  rxqs ) {
++rpc projection ret_net_device*  alloc_netdev_mqs( int  sizeof_priv, string   *name, unsigned char  name_assign_type, rpc_ptr dummy_setup  setup, unsigned int  txqs, unsigned int  rxqs ) {

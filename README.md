@@ -63,15 +63,20 @@ sequence, or wild-pointer classification.
 
 ## Current bootstrap status
 
-As of 2026-08-10, the pinned PDG path builds and the upstream dummy analysis
-passes, including LLVM verification of the analysis-only output. IDLC commit
-`fb5fd25` on `Kdasics` uses Python 3 for parser generation; Python 2.7.18,
-Python 3.12.3 and Python 3.13.13 produce byte-identical parser sources. The
-clean IDLC build is currently blocked before IDLC compilation by the pinned
-2020 vcpkg relying on a transitive `<cstdint>` include that is absent with the
-current host standard-library headers. The same failure occurs with host GCC 14
-and pinned Clang 10, so the repository does not yet claim a complete
-glue-generation baseline.
+As of 2026-08-10, the complete pinned baseline passes. PDG produces a
+verifier-clean analysis-only result and a deterministic upstream dummy
+`kernel.idl`; IDLC commit `1c95c3d` builds with fixed Clang 10 and Python 3,
+and generates both the scalar fixture and the original five-file LVD glue for
+dummy. Python 2.7.18, Python 3.12.3 and Python 3.13.13 still produce
+byte-identical parser sources.
+
+The raw dummy IDL is intentionally preserved. Like the KSplit artifact's MSR
+end-to-end flow, it needs one explicit domain-knowledge patch before IDLC: the
+`alloc_netdev_mqs` callback type named `setup` is bound to the analyzed
+`dummy_setup` callback. `scripts/run-idlc-dummy.sh` applies only that hashed
+patch to a copy, preserves raw and normalized IDL, and verifies deterministic
+hashes for all five generated files. This is not presented as zero-intervention
+PDG-to-IDLC generation.
 
 The exact commits, preserved integration dirty states, completed evidence, and
 the Python 2/3 differential-validation results are recorded in
@@ -96,13 +101,14 @@ Or run the stages explicitly:
 ```sh
 ./scripts/check-env.sh analysis
 ./scripts/build-pdg.sh
-./scripts/run-upstream-dummy.sh
+./scripts/run-upstream-dummy.sh out/upstream-dummy/manual
 
 ./scripts/build-python2-oracle.sh
 ./scripts/check-env.sh idlc
 ./scripts/check-idlc-parser-equivalence.sh
 ./scripts/build-idlc.sh
 ./scripts/run-idlc-smoke.sh
+./scripts/run-idlc-dummy.sh out/upstream-dummy/manual
 ```
 
 Generated files and raw logs live only under ignored `build/` or `out/`

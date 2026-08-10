@@ -165,6 +165,7 @@ check_idlc()
     fi
     check_command ninja
     check_command curl
+    check_command patch
     check_command sha512sum
     check_command unzip
     check_command tar

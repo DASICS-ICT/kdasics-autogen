@@ -49,14 +49,15 @@ The last successful local single-path evidence was written to ignored directory
 ./scripts/run-upstream-dummy.sh
 ```
 
-## IDLC Python oracle and stopping point
+## IDLC Python oracle and stable host build
 
-IDLC now uses the pushed `Kdasics` commit
-`fb5fd25f1b3fa3f2e8c432124dae5fe6a76bf975`
-(`build: support Python 3 parser generation`). This commit only changes CMake
-interpreter selection and the Vembyr modules used to generate untracked
-`parser.h` and `parser.cpp`; it does not change `idl.peg`, AST/PGraph, name
-binding, backend generation, or the known `void` parsing behavior.
+IDLC now uses pushed `Kdasics` commit
+`1c95c3dfe107948d70ce041ccb61c5a627db40d1`. Its parent `fb5fd25` adds the
+validated Python 3 parser-generation path without changing `idl.peg`,
+AST/PGraph, name binding, or backend generation. `1c95c3d` explicitly
+instantiates eight existing AST `clone<T>` specializations so fixed Clang 10
+emits the same symbols that GCC emitted implicitly; it does not change clone
+behavior or IDL semantics.
 
 The last complete orchestration attempt before the oracle was installed is the
 local ignored directory
@@ -84,9 +85,9 @@ The exact source provenance, audit patch, expected hashes and repeatable command
 are tracked in `tests/fixtures/idlc-parser-oracle/` and
 `scripts/check-idlc-parser-equivalence.sh`.
 
-This closes the parser-source oracle check, but not the full migration. The
-formal commit also changes regex literals to raw strings; Python 3.12 and 3.13
-complete without the earlier `SyntaxWarning` messages.
+This closes the parser-source oracle check. The formal commit also changes
+regex literals to raw strings; Python 3.12 and 3.13 complete without the
+earlier `SyntaxWarning` messages.
 
 The first clean build attempt stopped before IDLC compilation while bootstrapping
 the pinned 2020 vcpkg with host GCC 14.2.0. Its `strings.h` assumes
@@ -100,8 +101,51 @@ The approved retry explicitly selected pinned Clang 10.0.1 and CMake 3.18.4;
 because Clang still consumes the current host libstdc++ headers. Evidence is
 `out/idlc-python3-migration/vcpkg-clang10-bootstrap.log`, SHA-256
 `84c70e2567df8809e58275777b41c294b63158db54683e9b25bd9e39d0d1090a`.
-This narrows the cause to the pinned vcpkg source relying on a historical
+This narrowed the cause to the pinned vcpkg source relying on a historical
 transitive include, not the selected compiler and not the Python 3 parser.
+
+The resolved build keeps the vcpkg commit and port versions pinned. Top-level
+`scripts/bootstrap-idlc-deps.sh` uses fixed Clang 10/CMake 3.18.4, applies
+`-include cstdint` only to the historical vcpkg tool and port builds, and
+clears compatibility flags before compiling IDLC. A tracked overlay preserves
+the 2020-03-03 Abseil input while fixing two modern-host issues: the changed
+`SIGSTKSZ` type and a missing `<limits>` include. The vcpkg checkout remains
+clean. The canonical dependency manifest for the committed overlay is
+`out/idlc-deps/final-corrected-overlay-rebuilt/input-manifest.txt`, SHA-256
+`57b62af7f9fe42e36e2d5b76f70a56c912c5928c5390279f15d05a933bf4e478`.
+That run removed the previously installed Abseil package first, then applied
+both tracked overlay patches and rebuilt/installed it from source; it did not
+reuse the old package.
+
+## Complete original LVD baseline
+
+`scripts/check-baseline.sh` now runs the complete chain in one command:
+
+1. verify and build pinned PDG/SVF with LLVM 10;
+2. analyze the fixed upstream dummy bitcode and verify NesCheck output IR;
+3. build IDLC with the pinned dependency/host toolchain;
+4. generate the scalar fixture's five LVD files;
+5. preserve raw dummy IDL, apply one reviewed callback-name normalization to a
+   copy, and generate/verify dummy LVD glue;
+6. verify the sibling Linux/rootfs/OpenSBI/QEMU commits while preserving their
+   existing dirty files.
+
+Raw dummy IDL SHA-256 is
+`da12bd770d9e968d639f0948f88107ecf3d447800733859f673da4fe81b00615`.
+It contains `rpc_ptr setup setup` for the `alloc_netdev_mqs` callback but only
+defines `dummy_setup`; unmodified IDLC therefore correctly fails name binding.
+This is not a Python or primitive-type problem. KSplit's published MSR flow
+also explicitly patches generated IDL before invoking IDLC. The tracked dummy
+normalization binds that one callback type to `dummy_setup`, preserves the raw
+file, and makes no access/size annotation changes.
+
+The complete local golden run is
+`out/baseline/20260810-222550/`. Its normalized dummy input SHA-256 is
+`703458bcf204ff3d725ab46164d28dc71f6d87fcf07f1f4f93906b5bb4808400`.
+Generated hashes are tracked in
+`tests/fixtures/upstream-dummy/lvd-output.sha256`; the run produced 7,694 lines
+across `client.c`, `server.c`, `common.c`, `common.h`, and
+`trampolines.lds.S`, with empty IDLC stderr and all five hashes passing.
 
 The audit established that the actual build-path migration is small:
 approximately five files and 70 logical lines. For the legacy dirty grammar,
@@ -124,10 +168,6 @@ glue-generation repository.
 
 ## Unique next step
 
-After user confirmation, add a narrowly scoped bootstrap compatibility flag
-(`CXXFLAGS=-include cstdint`) only while compiling the vcpkg executable with
-pinned Clang 10. Keep that flag out of vcpkg ports and IDLC, verify compiler and
-cache provenance, then complete the clean IDLC build and full LVD fixture
-regression. Do not upgrade the vcpkg pin or modify the known IDLC `void`
-behavior as part of this environment fix. DASICS backend development remains
-out of scope until that baseline passes.
+The tracked environment baseline is ready. After the user reviews and declares
+it ready for development, begin the separate DASICS MVP backend work; do not
+treat the generated LVD marshal/shadow glue as DASICS glue.
