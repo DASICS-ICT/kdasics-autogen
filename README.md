@@ -68,8 +68,10 @@ passes, including LLVM verification of the analysis-only output. IDLC commit
 `fb5fd25` on `Kdasics` uses Python 3 for parser generation; Python 2.7.18,
 Python 3.12.3 and Python 3.13.13 produce byte-identical parser sources. The
 clean IDLC build is currently blocked before IDLC compilation by the pinned
-2020 vcpkg failing to bootstrap with host GCC 14, so the repository does not
-yet claim a complete glue-generation baseline.
+2020 vcpkg relying on a transitive `<cstdint>` include that is absent with the
+current host standard-library headers. The same failure occurs with host GCC 14
+and pinned Clang 10, so the repository does not yet claim a complete
+glue-generation baseline.
 
 The exact commits, preserved integration dirty states, completed evidence, and
 the Python 2/3 differential-validation results are recorded in

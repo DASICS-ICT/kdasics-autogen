@@ -94,7 +94,14 @@ the pinned 2020 vcpkg with host GCC 14.2.0. Its `strings.h` assumes
 to compile and no `vcpkg` executable is produced. Raw evidence is in ignored
 `out/idlc-python3-migration/vcpkg-gcc14-bootstrap-failure.log`, SHA-256
 `8a65818405e6eeb769dab49f6c9d44c187bb64db29eae8162dd426d41b3ce15c`.
-This is an environment/dependency failure, not a parser mismatch.
+
+The approved retry explicitly selected pinned Clang 10.0.1 and CMake 3.18.4;
+`CMakeCache.txt` confirms the exact Clang path. It fails at the same declaration
+because Clang still consumes the current host libstdc++ headers. Evidence is
+`out/idlc-python3-migration/vcpkg-clang10-bootstrap.log`, SHA-256
+`84c70e2567df8809e58275777b41c294b63158db54683e9b25bd9e39d0d1090a`.
+This narrows the cause to the pinned vcpkg source relying on a historical
+transitive include, not the selected compiler and not the Python 3 parser.
 
 The audit established that the actual build-path migration is small:
 approximately five files and 70 logical lines. For the legacy dirty grammar,
@@ -117,8 +124,10 @@ glue-generation repository.
 
 ## Unique next step
 
-After user confirmation, choose a reproducible vcpkg bootstrap toolchain (the
-pinned LLVM/Clang 10 is the first non-source-changing candidate), then complete
-the clean IDLC build and full LVD fixture regression. Do not patch vcpkg or the
-known IDLC `void` behavior as part of the Python compatibility commit. DASICS
-backend development remains out of scope until that baseline passes.
+After user confirmation, add a narrowly scoped bootstrap compatibility flag
+(`CXXFLAGS=-include cstdint`) only while compiling the vcpkg executable with
+pinned Clang 10. Keep that flag out of vcpkg ports and IDLC, verify compiler and
+cache provenance, then complete the clean IDLC build and full LVD fixture
+regression. Do not upgrade the vcpkg pin or modify the known IDLC `void`
+behavior as part of this environment fix. DASICS backend development remains
+out of scope until that baseline passes.
