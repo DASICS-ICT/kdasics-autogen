@@ -17,6 +17,7 @@ OUT_DIR=""
 MODNAME=""
 KERNEL_UNITS=""
 EXTRA_KERNEL_C=()
+EXTRA_INC=()
 
 while (($#)); do
     case "$1" in
@@ -25,6 +26,7 @@ while (($#)); do
         --modname) MODNAME=$2; shift 2 ;;
         --kernel-units) KERNEL_UNITS=$2; shift 2 ;;
         --extra-kernel-c) EXTRA_KERNEL_C+=("$2"); shift 2 ;;
+        --extra-inc) EXTRA_INC+=("-I$(realpath "$2")"); shift 2 ;;
         *) die "unknown option: $1" ;;
     esac
 done
@@ -64,6 +66,7 @@ COMMON_FLAGS=(
     -Iarch/riscv/include -Iarch/riscv/include/generated -Iinclude
     -Iarch/riscv/include/uapi -Iarch/riscv/include/generated/uapi
     -Iinclude/uapi -Iinclude/generated/uapi
+    "${EXTRA_INC[@]}"
     -include include/linux/kconfig.h -include include/linux/compiler_types.h
 )
 
