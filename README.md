@@ -66,7 +66,10 @@ prerequisite PDG, shared-data, data-access, and atomic-region analyses and emits
 their KSplit IDL without running NesCheck's invalid whole-module signature and
 instrumentation rewrite. This mode also skips NesCheck's own CCured pointer
 classification loop, so the resulting IDL is not evidence of singleton,
-sequence, or wild-pointer classification.
+sequence, or wild-pointer classification. For DASICS backend development,
+NesCheck's read-only pointer classification must be decoupled from IR
+instrumentation rather than skipped; see
+[`docs/design-principles.md`](docs/design-principles.md).
 
 ## Current bootstrap status
 
@@ -141,5 +144,8 @@ belongs to the later MVP design and must fail closed.
 
 Passing this baseline proves only that the pinned KSplit frontend and existing
 LVD IDLC backend run reproducibly. It does not prove DASICS policy generation,
-glue correctness, LKM isolation, or QEMU behavior. MVP development begins only
-after this environment is reviewed and declared ready.
+glue correctness, LKM isolation, or QEMU behavior.
+
+The aligned architecture principles, threat model, boundary rules, and roadmap
+for the DASICS backend are documented in
+[`docs/design-principles.md`](docs/design-principles.md).

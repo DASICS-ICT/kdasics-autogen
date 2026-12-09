@@ -73,7 +73,9 @@ and instrumentation rewrite, and its output passes LLVM verification.
 
 This mode also skips NesCheck's CCured pointer-classification loop. The emitted
 IDL is therefore not evidence of singleton, sequence, or wild-pointer
-classification.
+classification. Decoupling read-only pointer classification from IR
+instrumentation is tracked as Step 1 of
+[`docs/design-principles.md`](design-principles.md).
 
 ## IDLC host build
 
