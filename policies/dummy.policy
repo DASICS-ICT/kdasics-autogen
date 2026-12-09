@@ -1,0 +1,38 @@
+# Minimal declarative policy for unmodified Linux 5.10 drivers/net/dummy.c.
+# Contains ONLY facts static analysis cannot derive from C types alone:
+# kernel headers, sleepable services, dynamic buffer extents, return grant, and deferred free.
+
+header <linux/etherdevice.h>
+header <linux/ethtool.h>
+header <linux/netdevice.h>
+header <linux/random.h>
+header <linux/rtnetlink.h>
+header <linux/sched.h>
+header <linux/string.h>
+header <net/rtnetlink.h>
+
+sleepable down_write
+sleepable rtnl_lock
+sleepable __rtnl_link_register
+sleepable _cond_resched
+sleepable __rtnl_link_unregister
+sleepable rtnl_link_unregister
+sleepable alloc_netdev_mqs
+sleepable register_netdevice
+sleepable free_netdev
+sleepable kdasics_netdev_alloc_pcpu_stats
+sleepable free_percpu
+
+# dev->dev_addr points to an ETH_ALEN-byte MAC buffer allocated with net_device
+grant_span dummy_setup.dev.dev_addr ETH_ALEN rw
+
+# dummy_validate indexes tb[IFLA_ADDRESS] (array of IFLA_MAX+1 nlattr*) and reads nla_hdr + payload
+grant_extra dummy_validate r p_tb | (IFLA_MAX + 1) * sizeof(p_tb[0]) | p_tb
+grant_extra dummy_validate r p_tb[IFLA_ADDRESS] | nla_total_size(nla_len(p_tb[IFLA_ADDRESS])) | p_tb && p_tb[IFLA_ADDRESS]
+
+# dummy_init_one writes dev_dummy->rtnl_link_ops on the net_device returned by alloc_netdev_mqs
+grant_return_field alloc_netdev_mqs net_device rtnl_link_ops rw
+
+# kfree_skb inside dummy_xmit must be deferred until dummy_xmit returns and bounds are revoked
+defer_free kfree_skb 0 dummy_xmit
+on_error dummy_xmit NETDEV_TX_BUSY
