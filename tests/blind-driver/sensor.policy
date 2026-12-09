@@ -1,0 +1,10 @@
+# Minimal policy for independent blind-test sensor driver.
+# Only supplies the header and the SEQ array length for frame->samples.
+
+header "sensor_abi.h"
+
+sleepable sensor_register_ops
+sleepable sensor_unregister_ops
+
+# PDG read-only NesCheck marks frame->samples as array<unsigned int, size_unknown>
+grant_span sensor_process.frame.samples (SENSOR_SAMPLE_COUNT * sizeof(u32)) r
